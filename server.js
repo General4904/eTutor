@@ -4,14 +4,17 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const app = express();
+const authRoutes = require("./routes/authRoutes");
+const availabilityRoutes = require("./routes/availabilityRoutes");
+const bookingRoutes = require("./routes/bookingRoutes");
 
 app.use(cors());
 app.use(express.json());
-
 app.use(express.static("public"));
-app.use("/api/auth", require("./routes/authRoutes"));
-app.use("/api/availability", require("./routes/availabilityRoutes"));
-app.use("/api/bookings", require("./routes/bookingRoutes"));
+
+app.use("/api/auth", authRoutes);
+app.use("/api/availability", availabilityRoutes);
+app.use("/api/bookings", bookingRoutes);
 
 app.get("/", (req, res) => {
   res.send(`Hello world`);

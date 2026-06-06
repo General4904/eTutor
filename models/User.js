@@ -27,6 +27,12 @@ const userSchema = new mongoose.Schema(
       minlength: 6,
     },
 
+    nationalId: {
+      type: Number,
+      required: true,
+      unique: true,
+    },
+
     role: {
       type: String,
       required: true,
