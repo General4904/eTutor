@@ -1,0 +1,75 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+//  output   = "../generated/prisma"  Keeps generated client tucked locally
+}
+
+model User {
+  id         String   @id @default(uuid())
+  firstname  String
+  lastname   String
+  email      String   @unique
+  password   String
+  nationalId String   @unique
+  role       Role     @default(student)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  // Relations
+  availabilities Availability[]
+  studentBookings Booking[]       @relation("StudentBookings")
+  tutorBookings   Booking[]       @relation("TutorBookings")
+}
+
+model Availability {
+  id        String    @id @default(uuid())
+  tutorId   String
+  dayOfWeek DayOfWeek
+  startTime String    // e.g., "09:00"
+  endTime   String    // e.g., "17:00"
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  // Relations
+  tutor     User      @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+}
+
+model Booking {
+  id        String        @id @default(uuid())
+  studentId String
+  tutorId   String
+  date      DateTime
+  timeSlot  String
+  status    BookingStatus @default(pending)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  // Relations
+  student   User          @relation("StudentBookings", fields: [studentId], references: [id], onDelete: Cascade)
+  tutor     User          @relation("TutorBookings", fields: [tutorId], references: [id], onDelete: Cascade)
+}
+
+enum Role {
+  student
+  tutor
+}
+
+enum DayOfWeek {
+  Monday
+  Tuesday
+  Wednesday
+  Thursday
+  Friday
+  Saturday
+  Sunday
+}
+
+enum BookingStatus {
+  pending
+  confirmed
+  cancelled
+  completed
+}

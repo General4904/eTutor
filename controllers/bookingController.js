@@ -28,9 +28,21 @@ const createBooking = async (req, res) => {
       timeSlot,
     });
 
+    // 2. Write to New Prisma Postgres
+    const postgresResult = await prisma.booking.create({
+      data: {
+        studentId: studentPgId,
+        tutorId: tutorPgId,
+        date: new Date(date),
+        timeSlot: timeSlot,
+        status: "pending",
+      },
+    });
+
     res.status(201).json({
-      message: "Lesson booking requested successfully",
+      message: "Data synchronized across Document and Relational stores!",
       booking,
+      postgres: { id: postgresResult.id },
     });
   } catch (error) {
     res.status(500).json({

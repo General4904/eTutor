@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
+const prisma = require("../models/prismaClient");
 
 // @desc    Register a new user (Student or Tutor)
 // @route   POST /api/auth/register
@@ -25,8 +26,12 @@ const registerUser = async (req, res) => {
       role,
     });
 
+    const postgresUser = await prisma.user.create({
+      data: { email, password },
+    });
+
     res.status(201).json({
-      message: "User registered successfully!",
+      message: "User registered successfully in both ecosystems!!",
       user: {
         id: user._id,
         firstname: user.firstname,
@@ -34,6 +39,7 @@ const registerUser = async (req, res) => {
         email: user.email,
         role: user.role,
       },
+      postgresId: postgresUser.id,
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
